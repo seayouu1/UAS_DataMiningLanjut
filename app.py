@@ -781,13 +781,13 @@ if st.session_state.page == "input":
                 tuit_fees     = st.selectbox("Status SPP", ["Lancar", "Menunggak"])
             with g2:
                 sem1_grd_indo = st.number_input("IPK Sem 1", 0.0, 4.0, 3.0, step=0.01, format="%.2f")
-                debtor        = st.selectbox("Tunggakan", ["Tidak Ada", "Ada"])
+                nilai_masuk_indo = st.number_input("Nilai Ujian Masuk", 0.0, 100.0, 75.0, step=0.5, format="%.1f", help="Skala 0-100")
             with g3:
                 sem2_app      = st.number_input("SKS Sem 2", 0, 24, 12)
-                scholar       = st.selectbox("Beasiswa", ["Bukan", "Penerima"])
+                age_enrol     = st.number_input("Usia", 15, 60, 19)
             with g4:
                 sem2_grd_indo = st.number_input("IPK Sem 2", 0.0, 4.0, 3.0, step=0.01, format="%.2f")
-                age_enrol     = st.number_input("Usia", 15, 60, 19)
+                jml_evaluasi_sem1 = st.number_input("Jml. Evaluasi Sem 1", 0, 45, 8, help="Jumlah evaluasi/ujian yang diikuti di semester 1")
 
         
         submitted = st.form_submit_button("Proses Evaluasi Data", type="primary", use_container_width=True)
@@ -797,11 +797,14 @@ if st.session_state.page == "input":
             st.warning("Data parameter Nama dan NIM harus diisi lengkap.")
         else:
             input_feed = pd.DataFrame([[
-                sem2_app, sem2_grd_indo*5, sem1_app, sem1_grd_indo*5,
-                1 if tuit_fees=="Lancar" else 0,
-                1 if debtor=="Ada" else 0,
-                1 if scholar=="Penerima" else 0,
-                age_enrol
+                sem2_app,                       # 1. Curricular units 2nd sem (approved)
+                sem2_grd_indo * 5,               # 2. Curricular units 2nd sem (grade)   -> IPK(0-4) x 5 = skala 0-20
+                sem1_app,                        # 3. Curricular units 1st sem (approved)
+                sem1_grd_indo * 5,                # 4. Curricular units 1st sem (grade)   -> IPK(0-4) x 5 = skala 0-20
+                1 if tuit_fees == "Lancar" else 0, # 5. Tuition fees up to date
+                age_enrol,                       # 6. Age at enrollment
+                nilai_masuk_indo * 2,             # 7. Admission grade -> nilai(0-100) x 2 = skala 0-200
+                jml_evaluasi_sem1                # 8. Curricular units 1st sem (evaluations)
             ]])
             prediction  = model.predict(input_feed)
             probability = model.predict_proba(input_feed)
